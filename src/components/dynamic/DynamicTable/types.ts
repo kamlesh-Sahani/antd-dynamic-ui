@@ -101,6 +101,31 @@ export interface CustomCellType {
   subTitle?: string;
 }
 
+export interface AvatarCellType {
+  type: "AVATAR";
+  title: string;
+  src?: string;
+  isPreview?: boolean;
+  subTitle?: string;
+  data?: {
+    subtitle?: string;
+    [key: string]: any;
+  };
+}
+
+export interface DateCellType {
+  type: "DATE" | "RELATIVE_DATE";
+  title?: string;
+  color?: string;
+  fontSize?: number;
+  subTitle?: string;
+  data?: {
+    iso?: string;
+    timestamp?: number;
+    [key: string]: any;
+  };
+}
+
 export type TableCellType =
   | ImageCellType
   | LinkCellType
@@ -109,7 +134,9 @@ export type TableCellType =
   | DynamicFormCellType
   | ActionCellType
   | ModalCellType
-  | CustomCellType;
+  | CustomCellType
+  | AvatarCellType
+  | DateCellType;
 
 // ─── Column Definition ──────────────────────────────────────────────────────
 

@@ -11,6 +11,8 @@ import ActionCell from "./ActionCell";
 import DynamicFormCell from "./DynamicFormCell";
 import ModalCell from "./ModalCell";
 import CustomCell from "./CustomCell";
+import AvatarCell from "./AvatarCell";
+import DateCell from "./DateCell";
 
 interface CompositeCellProps {
   cells: TableCellType[];
@@ -27,6 +29,9 @@ export const cellRendererRegistry: Record<string, FC<any>> = {
   DYNAMIC_FORM: DynamicFormCell,
   MODAL: ModalCell,
   CUSTOM: CustomCell,
+  AVATAR: AvatarCell,
+  DATE: DateCell,
+  RELATIVE_DATE: DateCell,
 };
 function CompositeCell({ cells, record, onActionClick }: CompositeCellProps) {
   if (!isNotEmptyArray(cells)) return null;

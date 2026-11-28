@@ -339,11 +339,9 @@ export default function StaticTable({
     return Math.max(calculatedWidth, 800);
   }, [columns, tableProps.scroll?.x]);
 
-  // Virtual scrolling mode: enabled by default for authentic layout & custom scrollbar DOM structure,
-  // disabled in headless jsdom test runners to allow full DOM assertions.
-  const isVirtual = tableProps.virtual !== undefined
-    ? tableProps.virtual
-    : (typeof window !== "undefined" && !window.navigator?.userAgent?.includes("jsdom"));
+  // Disable Ant Design VirtualTable by default to prevent rc-virtual-list
+  // null-ref scrollTop errors during remounts and route transitions; callers may opt in via virtual={true}.
+  const isVirtual = tableProps.virtual ?? false;
 
   // ─── Initial loading state (no data yet) ──────────────────────────────────
   if (loading && rows.length === 0) {

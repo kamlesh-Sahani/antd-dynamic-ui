@@ -119,6 +119,8 @@ export interface DynamicModalProps extends ReactModal.Props {
   hideCloseButton?: boolean;
   bodyClassName?: string;
   headerClassName?: string;
+  footerClassName?: string;
+  width?: string | number;
   zIndex?: number;
 }
 
@@ -134,6 +136,8 @@ function DynamicModal({
   className,
   bodyClassName,
   headerClassName,
+  footerClassName,
+  width,
   zIndex,
   ...props
 }: DynamicModalProps) {
@@ -152,7 +156,10 @@ function DynamicModal({
       }}
       style={{
         overlay: { zIndex: zIndex ?? 50, ...props.style?.overlay },
-        content: { ...props.style?.content },
+        content: {
+          ...(width !== undefined ? { width } : {}),
+          ...props.style?.content,
+        },
       }}
       overlayClassName={styles.modal__overlay}
       className={classNames(styles.modal__content, className)}
@@ -176,7 +183,7 @@ function DynamicModal({
       </ModalBody>
 
       {/* Footer */}
-      {footer && <ModalFooter>{footer}</ModalFooter>}
+      {footer && <ModalFooter className={footerClassName}>{footer}</ModalFooter>}
     </ReactModal>
   );
 }

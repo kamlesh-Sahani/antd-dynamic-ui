@@ -352,11 +352,9 @@ export default function DynamicTable({
     return Math.max(calculatedWidth, 800); // Minimum 800 to prevent squishing
   }, [columns]);
 
-  // Virtual scrolling mode: enabled by default for authentic layout & custom scrollbar DOM structure,
-  // disabled in headless jsdom test runners to allow full DOM assertions.
-  const isVirtual = tableProps.virtual !== undefined
-    ? tableProps.virtual
-    : (typeof window !== "undefined" && !window.navigator?.userAgent?.includes("jsdom"));
+  // Disable Ant Design VirtualTable by default to prevent rc-virtual-list
+  // null-ref scrollTop errors during remounts and route transitions; callers may opt in via virtual={true}.
+  const isVirtual = tableProps.virtual ?? false;
 
   // ─── Initial loading state (no data yet) ──────────────────────────────────
   if (response.loading && isFirstCall && apiData?.apiUrl) {

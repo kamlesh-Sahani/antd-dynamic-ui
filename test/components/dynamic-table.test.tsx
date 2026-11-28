@@ -197,4 +197,44 @@ describe("DynamicTable Component", () => {
     expect(screen.getByText("designer_two")).toBeInTheDocument();
     expect(screen.getByText("manager_three")).toBeInTheDocument();
   });
+
+  it("renders AVATAR and DATE cells without returning null", () => {
+    const tableDataWithAvatarAndDate = {
+      total: 1,
+      columns: [
+        { id: "game", title: "Game", type: "TEXT" as const },
+        { id: "created_at", title: "Created", type: "DATE" as const },
+      ],
+      rows: [
+        {
+          id: "1",
+          game: [
+            {
+              type: "AVATAR",
+              title: "BGMI",
+              src: "/uploads/bgmi.png",
+              data: { subtitle: "Battle Royale" },
+            },
+          ],
+          created_at: [
+            {
+              type: "DATE",
+              title: "28 Nov 2026, 11:21",
+              data: { iso: "2026-11-28T11:21:39Z" },
+            },
+          ],
+        },
+      ],
+    };
+
+    render(
+      <DynamicUIProvider>
+        <DynamicTable filterKey="test_avatar_date" apiData={tableDataWithAvatarAndDate as any} />
+      </DynamicUIProvider>
+    );
+
+    expect(screen.getByText("BGMI")).toBeInTheDocument();
+    expect(screen.getByText("Battle Royale")).toBeInTheDocument();
+    expect(screen.getByText("28 Nov 2026, 11:21")).toBeInTheDocument();
+  });
 });

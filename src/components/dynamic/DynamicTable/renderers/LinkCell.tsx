@@ -37,7 +37,7 @@ function LinkCell({
     transition: "opacity 0.2s",
     fontWeight: 600,
     fontFamily: "var(--font-sans)",
-    color: color || "var(--primary-color)"
+    color: color || "var(--primary)"
   };
 
   const handleClick = (e?: React.SyntheticEvent) => {

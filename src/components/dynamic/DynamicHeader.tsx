@@ -25,7 +25,10 @@ export interface DynamicHeaderProps {
     leftSection?: React.ReactNode;
     rightSection?: React.ReactNode;
     onRefresh?: () => void;
+    onTitleClick?: () => void;
     subTitles?: string[];
+    className?: string;
+    searchClassName?: string;
 }
 
 const DynamicHeader: React.FC<DynamicHeaderProps> = ({
@@ -36,7 +39,10 @@ const DynamicHeader: React.FC<DynamicHeaderProps> = ({
     leftSection,
     rightSection,
     onRefresh,
-    subTitles = []
+    onTitleClick,
+    subTitles = [],
+    className,
+    searchClassName,
 }) => {
     const { message: _message } = App.useApp();
     const [filters, setFilters] = useGridFilters<any>(filterKey);
@@ -75,7 +81,7 @@ const DynamicHeader: React.FC<DynamicHeaderProps> = ({
     }
 
     return (
-        <div className="flex items-center justify-between px-6 py-4 border-b border-border bg-background">
+        <div className={classNames("flex items-center justify-between px-6 py-4 border-b border-border bg-background", className)}>
             {/* Left Side: Title & Search */}
             <div className="flex items-center gap-6 flex-1">
                 <div className="flex items-center gap-3">
@@ -85,7 +91,13 @@ const DynamicHeader: React.FC<DynamicHeaderProps> = ({
                                 <span className="flex gap-2 items-center">
                                     <span
                                         className="text-primary cursor-pointer hover:text-primary-hover transition-colors"
-                                        onClick={() => typeof window !== "undefined" && window.history.back()}
+                                        onClick={() => {
+                                            if (onTitleClick) {
+                                                onTitleClick();
+                                            } else if (typeof window !== "undefined") {
+                                                window.history.back();
+                                            }
+                                        }}
                                     >
                                         {title}
                                     </span>
@@ -104,7 +116,7 @@ const DynamicHeader: React.FC<DynamicHeaderProps> = ({
             {/* Right Side: Actions */}
             <div className="flex items-center gap-3">
                 {filters?.features?.search && (
-                    <div className="w-[240px]">
+                    <div className={classNames("w-[240px]", searchClassName)}>
                         <Input.Search
                             placeholder={searchPlaceholder}
                             enterButton

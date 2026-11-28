@@ -64,6 +64,10 @@ type DynamicSideBarProps = {
   prefix?: string,
   isSearch?: boolean,
   onlySidebar?: boolean,
+  showLogo?: boolean;
+  showModuleSwitcher?: boolean;
+  showProfileSetting?: boolean;
+  showUserFooter?: boolean;
   width?: string | number;
   user?: {
     name?: string;
@@ -96,6 +100,10 @@ const DynamicSideBarContent: React.FC<DynamicSideBarProps> = ({
   prefix = "",
   isSearch,
   onlySidebar = false,
+  showLogo = true,
+  showModuleSwitcher = true,
+  showProfileSetting = true,
+  showUserFooter = true,
   width,
   user,
   onLogout,
@@ -425,7 +433,7 @@ const DynamicSideBarContent: React.FC<DynamicSideBarProps> = ({
           </div>
         </Tooltip>
       )}
-      {!onlySidebar && (
+      {!onlySidebar && showLogo && (
         <div className="flex items-center px-4 h-16 shrink-0 border-b border-sidebar-border overflow-hidden">
           {logo ? logo : <BrandLogo size="md" collapsed={collapsed} />}
         </div>
@@ -507,6 +515,7 @@ const DynamicSideBarContent: React.FC<DynamicSideBarProps> = ({
                 itemMarginInline: 0,
                 itemBorderRadius: 0,
                 itemHeight: 48,
+                activeBarBorderWidth: 0,
               },
             },
           }}
@@ -525,64 +534,70 @@ const DynamicSideBarContent: React.FC<DynamicSideBarProps> = ({
           />
         </ConfigProvider>
       </div>
-      {!onlySidebar && (
+      {!onlySidebar && (showModuleSwitcher || showProfileSetting || showUserFooter) && (
         <div className="flex flex-col shrink-0 bg-sidebar-bg">
           {!collapsed && (
             <>
-              <div className="px-4 py-1.5 bg-sidebar-bg hover:bg-sidebar-hover border-t border-sidebar-border flex items-center justify-between cursor-pointer transition-colors" onClick={onModuleClick}>
-                <div
-                  className="flex flex-col items-center justify-between font-bold text-sm cursor-pointer mt-1 text-sidebar-text hover:text-primary transition-colors"
-                >
-                  <span className="text-[12px] font-bold text-sidebar-text-muted">
-                    Current Module
-                  </span>
-                  {modules?.find((m) => m.key === currentModule)?.label}
+              {showModuleSwitcher && (
+                <div className="px-4 py-1.5 bg-sidebar-bg hover:bg-sidebar-hover border-t border-sidebar-border flex items-center justify-between cursor-pointer transition-colors" onClick={onModuleClick}>
+                  <div
+                    className="flex flex-col items-center justify-between font-bold text-sm cursor-pointer mt-1 text-sidebar-text hover:text-primary transition-colors"
+                  >
+                    <span className="text-[12px] font-bold text-sidebar-text-muted">
+                      Current Module
+                    </span>
+                    {modules?.find((m) => m.key === currentModule)?.label}
+                  </div>
+                  <ExchangeIcon className="text-sidebar-text text-xl font-bold" />
                 </div>
-                <ExchangeIcon className="text-sidebar-text text-xl font-bold" />
-              </div>
-              <div
-                onClick={onProfileSettingClick}
-                className="flex items-center gap-3 px-4 py-3 border-t border-sidebar-border cursor-pointer hover:bg-sidebar-hover transition-colors"
-              >
-                <SettingOutlined className="text-sidebar-text text-lg" />
-                <span className="font-bold text-sm text-sidebar-text flex-1">
-                  Profile Setting
-                </span>
-                <IoIosArrowForward className="text-sidebar-text-muted/70" />
-              </div>
+              )}
+              {showProfileSetting && (
+                <div
+                  onClick={onProfileSettingClick}
+                  className="flex items-center gap-3 px-4 py-3 border-t border-sidebar-border cursor-pointer hover:bg-sidebar-hover transition-colors"
+                >
+                  <SettingOutlined className="text-sidebar-text text-lg" />
+                  <span className="font-bold text-sm text-sidebar-text flex-1">
+                    Profile Setting
+                  </span>
+                  <IoIosArrowForward className="text-sidebar-text-muted/70" />
+                </div>
+              )}
             </>
           )}
 
-          <Popover
-            content={popoverContent}
-            placement="rightBottom"
-            trigger="click"
-            open={isPopoverOpen}
-            onOpenChange={setIsPopoverOpen}
-            styles={{ container: { padding: 0, borderRadius: "12px", overflow: "hidden" } }}
-          >
-            <div
-              className={`flex items-center gap-3 py-2 px-4 border-t border-sidebar-border cursor-pointer bg-sidebar-bg hover:bg-sidebar-hover transition-colors ${collapsed ? "justify-center" : ""}`}
+          {showUserFooter && (
+            <Popover
+              content={popoverContent}
+              placement="rightBottom"
+              trigger="click"
+              open={isPopoverOpen}
+              onOpenChange={setIsPopoverOpen}
+              styles={{ container: { padding: 0, borderRadius: "12px", overflow: "hidden" } }}
             >
-              <Avatar
-                size={34}
-                className="flex-shrink-0 font-bold text-white text-xs"
-                style={{ backgroundColor: "#e11438" }}
+              <div
+                className={`flex items-center gap-3 py-2 px-4 border-t border-sidebar-border cursor-pointer bg-sidebar-bg hover:bg-sidebar-hover transition-colors ${collapsed ? "justify-center" : ""}`}
               >
-                {employeeInitials}
-              </Avatar>
-              {!collapsed && (
-                <div className="flex flex-col min-w-0 flex-1">
-                  <span className="font-bold text-sm truncate text-sidebar-text">
-                    {employee?.name}
-                  </span>
-                  <span className="text-xs text-sidebar-text-muted truncate">
-                    {employee?.email}
-                  </span>
-                </div>
-              )}
-            </div>
-          </Popover>
+                <Avatar
+                  size={34}
+                  className="flex-shrink-0 font-bold text-white text-xs"
+                  style={{ backgroundColor: "#e11438" }}
+                >
+                  {employeeInitials}
+                </Avatar>
+                {!collapsed && (
+                  <div className="flex flex-col min-w-0 flex-1">
+                    <span className="font-bold text-sm truncate text-sidebar-text">
+                      {employee?.name}
+                    </span>
+                    <span className="text-xs text-sidebar-text-muted truncate">
+                      {employee?.email}
+                    </span>
+                  </div>
+                )}
+              </div>
+            </Popover>
+          )}
         </div>
       )}
 

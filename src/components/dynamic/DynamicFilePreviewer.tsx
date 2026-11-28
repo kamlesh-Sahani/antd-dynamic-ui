@@ -17,19 +17,29 @@ export interface dynamicFilePreviewerPropsType {
     isOpen: boolean;
     onClose: () => void;
     files?: FilePreviewData[];
+    width?: string | number;
+    height?: string | number;
+    className?: string;
 }
 
-const getExt = (name: string) => name.split('.').pop()?.toLowerCase() || '';
+const getExt = (name: string) => name.split('.').pop()?.split('?')[0]?.toLowerCase() || '';
+
+const getFileExt = (file: FilePreviewData) => {
+    if (file.name?.includes('.')) {
+        return getExt(file.name);
+    }
+    return getExt(file.url || '');
+};
 
 const isImage = (file: FilePreviewData) => {
     if (file.type?.startsWith('image')) return true;
-    const ext = getExt(file.name);
+    const ext = getFileExt(file);
     return ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'bmp', 'tiff'].includes(ext);
 };
 
 const isPdf = (file: FilePreviewData) => {
     if (file.type === 'pdf' || file.type === 'application/pdf') return true;
-    const ext = getExt(file.name);
+    const ext = getFileExt(file);
     return ext === 'pdf';
 };
 
@@ -40,17 +50,24 @@ const isText = (ext: string) => ext === 'txt';
 const isHtml = (ext: string) => ['htm', 'html'].includes(ext);
 
 const isOfficeDoc = (file: FilePreviewData) => {
-    const ext = getExt(file.name);
+    const ext = getFileExt(file);
     return isWord(ext) || isExcel(ext) || isPowerpoint(ext);
 };
 
 const isTextOrHtml = (file: FilePreviewData) => {
-    const ext = getExt(file.name);
+    const ext = getFileExt(file);
     return isText(ext) || isHtml(ext) || file.type?.startsWith('text/');
 };
 
 const DynamicFilePreviewer = (props: dynamicFilePreviewerPropsType) => {
-    const { isOpen, onClose, files = [] } = props;
+    const {
+        isOpen,
+        onClose,
+        files = [],
+        width = "min(960px, 92vw)",
+        height = "82vh",
+        className,
+    } = props;
     const [selectedIndex, setSelectedIndex] = useState(0);
     const [isFileLoading, setIsFileLoading] = useState(true);
     const [isDownloadingAll, setIsDownloadingAll] = useState(false);
@@ -218,6 +235,19 @@ const DynamicFilePreviewer = (props: dynamicFilePreviewerPropsType) => {
             isOpen={isOpen}
             onClose={onClose}
             hideCloseButton
+            className={className}
+            style={{
+                content: {
+                    width,
+                    maxWidth: "92vw",
+                    height,
+                    maxHeight: "88vh",
+                    padding: 0,
+                    display: "flex",
+                    flexDirection: "column",
+                },
+            }}
+            bodyClassName="!p-0 flex-1 min-h-0 h-full flex flex-col overflow-hidden"
         >
             <div className="flex flex-col h-full w-full font-sans relative">
 
