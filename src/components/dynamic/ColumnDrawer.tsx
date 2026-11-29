@@ -75,7 +75,7 @@ function SortableColumnItem({ id, col, isHidden, onToggle }: any) {
   );
 }
 
-export default function ColumnDrawer({ isOpen, onClose, filterKey, width = 400 }: ColumnDrawerProps) {
+export default function ColumnDrawer({ isOpen, onClose, filterKey, width = 380 }: ColumnDrawerProps) {
   const [filters, setFilters] = useGridFilters<any>(filterKey);
 
   // Available columns from backend

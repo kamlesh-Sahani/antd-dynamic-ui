@@ -43,7 +43,7 @@ export function buildColumns(
             return (
               <div 
                 onKeyDown={(e) => e.stopPropagation()} 
-                className="bg-white dark:bg-zinc-950 rounded-lg shadow-xl border border-slate-100 dark:border-zinc-800 p-3 w-[210px]"
+                className="bg-background rounded-lg shadow-xl border border-border p-3 w-[210px]"
               >
                 <FilterControl
                   field={col}

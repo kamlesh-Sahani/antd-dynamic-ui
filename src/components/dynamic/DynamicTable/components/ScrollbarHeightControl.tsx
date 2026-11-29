@@ -25,27 +25,17 @@ function saveScrollbarHeight(height: number) {
 }
 
 /** Inline SVG icon that visually represents a horizontal scrollbar */
-function ScrollbarIcon({ size = 18 }: { size?: number }) {
+function ScrollbarIcon({ size = 15 }: { size?: number }) {
   return (
     <svg
       width={size}
       height={size}
       viewBox="0 0 24 24"
-      fill="none"
+      fill="currentColor"
       xmlns="http://www.w3.org/2000/svg"
+      className="shrink-0"
     >
-      {/* Track */}
-      <rect x="2" y="16" width="20" height="4" rx="2" fill="currentColor" opacity="0.15" />
-      {/* Thumb */}
-      <rect x="6" y="16.5" width="8" height="3" rx="1.5" fill="currentColor" opacity="0.7" />
-      {/* Left arrow */}
-      <path d="M5 10L2 13L5 16" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" opacity="0.4" />
-      {/* Right arrow */}
-      <path d="M19 10L22 13L19 16" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" opacity="0.4" />
-      {/* Table lines */}
-      <rect x="4" y="4" width="16" height="1.5" rx="0.75" fill="currentColor" opacity="0.2" />
-      <rect x="4" y="7.5" width="16" height="1.5" rx="0.75" fill="currentColor" opacity="0.2" />
-      <rect x="4" y="11" width="16" height="1.5" rx="0.75" fill="currentColor" opacity="0.2" />
+      <path d="M17.3 8.15a1 1 0 0 0-1.55.83v1.52H8.25V8.98a1 1 0 0 0-1.55-.83l-4.25 3a1 1 0 0 0 0 1.7l4.25 3a1 1 0 0 0 1.55-.83v-1.52h7.5v1.52a1 1 0 0 0 1.55.83l4.25-3a1 1 0 0 0 0-1.7l-4.25-3Z" />
     </svg>
   );
 }
@@ -142,15 +132,20 @@ export default function ScrollbarHeightControl({ onApply, currentHeight }: Scrol
     >
       <Tooltip
         title="Adjust horizontal scrollbar thickness"
-        placement="right"
+        placement="top"
       >
         <button
           type="button"
-          className="flex items-center gap-1.5 text-primary transition-colors cursor-pointer rounded-md px-1.5 py-0.5 bg-primary-50"
-          style={{ background: "transparent", border: "none" }}
+          className={`inline-flex items-center gap-1.5 h-7 px-3 rounded-full border text-xs font-semibold transition-colors cursor-pointer ${
+            open
+              ? "border-primary-300 bg-primary-100 text-primary-600"
+              : "border-primary-200 bg-primary-50 text-primary-600 hover:bg-primary-100 hover:border-primary-300"
+          }`}
         >
-          <ScrollbarIcon size={16} />
-          <span className="text-xs font-medium hidden sm:inline">Scroll Size</span>
+          <span className="flex items-center text-primary">
+            <ScrollbarIcon size={15} />
+          </span>
+          <span className="hidden sm:inline">Scroll Size</span>
         </button>
       </Tooltip>
     </Popover>

@@ -1,0 +1,42 @@
+/* Full-height DynamicTable container layout (supports Ant Design v5 & v6 Spin wrapper) */
+.dynamic-table-container .ant-table-wrapper,
+.dynamic-table-container .ant-spin-nested-loading,
+.dynamic-table-container .ant-spin,
+.dynamic-table-container .ant-spin-container,
+.dynamic-table-container .ant-table,
+.dynamic-table-container .ant-table-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+}
+
+.dynamic-table-container .ant-table-tbody-virtual,
+.dynamic-table-container .ant-table-placeholder {
+  flex: 1;
+}
+
+.dynamic-table-container .ant-table-body {
+  flex: 1;
+  min-height: 0;
+  overflow-x: auto !important;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.dynamic-table-container .ant-table-body::-webkit-scrollbar:horizontal {
+  display: none;
+  height: 0;
+}
+
+.dynamic-table-container .ant-table-pagination.ant-pagination {
+  padding: 12px 24px !important;
+  margin: 0 !important;
+  align-items: center;
+}
+
+.dynamic-table-container .ant-table-placeholder > td,
+.dynamic-table-container .ant-table-expanded-row-fixed {
+  height: 100%;
+}

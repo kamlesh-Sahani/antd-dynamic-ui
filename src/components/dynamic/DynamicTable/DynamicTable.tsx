@@ -8,6 +8,7 @@ import { buildColumns } from "./utils/buildColumns";
 import { buildTablePayload, parseAntdFilters } from "./utils/tableUtils";
 import TableSkeleton from "./components/TableSkeleton";
 import EmptyState from "./components/EmptyState";
+import HorizontalScrollbar from "./components/HorizontalScrollbar";
 import ScrollbarHeightControl, { getScrollbarHeight } from "./components/ScrollbarHeightControl";
 import { ErrorApi } from '../../ui/ErrorApi';
 import { TABLE_THEME, PAGE_SIZE_OPTIONS, INITIAL_TABLE_PAYLOAD, } from "./utils/constants";
@@ -15,6 +16,7 @@ import type { DynamicTableProps, TableResponseType, TablePayloadType } from "./t
 import classNames from "classnames";
 import { isArray, isNotEmpty, isNotEmptyArray, isNotEmptyObject } from '../../../utils/main.utils';
 import { useGridFilters } from '../../../hooks/useGridFilters';
+import "./DynamicTable.css";
 
 export default function DynamicTable({
   apiData,
@@ -306,17 +308,19 @@ export default function DynamicTable({
 
     scrollbarRafRef.current = requestAnimationFrame(() => {
       if (!tableRef.current) return;
-      // Check if content actually overflows horizontally
-      const scrollDiv = tableRef.current.querySelector<HTMLElement>('.ant-table-tbody-virtual-holder-inner');
+      // Check if content actually overflows horizontally (virtual or standard .ant-table-body)
+      const virtualInner = tableRef.current.querySelector<HTMLElement>('.ant-table-tbody-virtual-holder-inner');
+      const bodyEl = tableRef.current.querySelector<HTMLElement>('.ant-table-body');
+      const scrollTarget = virtualInner || bodyEl;
       const xScrollThumb = tableRef.current.querySelector<HTMLElement>(
         '.ant-table-tbody-virtual-scrollbar-horizontal .ant-table-tbody-virtual-scrollbar-thumb'
       );
 
-      const hasOverflow = scrollDiv ? (scrollDiv.scrollWidth - scrollDiv.clientWidth) >= 5 : false;
+      const hasOverflow = scrollTarget ? (scrollTarget.scrollWidth - scrollTarget.clientWidth) >= 5 : false;
+      setShowScrollbarControl(hasOverflow);
 
-      if (xScrollThumb && scrollDiv) {
+      if (xScrollThumb && virtualInner) {
         xScrollThumb.style.display = hasOverflow ? 'block' : 'none';
-        setShowScrollbarControl(hasOverflow);
       }
 
       // Force the virtual horizontal scrollbar to be visible and apply height ONLY if overflowing
@@ -341,7 +345,7 @@ export default function DynamicTable({
 
   useEffect(() => {
     applyScrollbarStyles();
-  }, [rows.length, columns.length, response.loading, scrollbarHeight, applyScrollbarStyles]);
+  }, [rows.length, columns.length, response.loading, scrollbarHeight, scrollY, applyScrollbarStyles]);
 
   const handleScrollbarHeightChange = useCallback((height: number) => {
     setScrollbarHeight(height);
@@ -377,7 +381,12 @@ export default function DynamicTable({
     <div
       className={classNames("h-full w-full min-h-2 flex flex-col dynamic-table-container", className)}
       ref={tableWrapperRef}
-      style={{ "--table-scroll-y": `${scrollY}px` } as React.CSSProperties}
+      style={
+        {
+          "--table-scroll-y": `${scrollY}px`,
+          "--table-scrollbar-height": `${scrollbarHeight}px`,
+        } as React.CSSProperties
+      }
     >
       <ConfigProvider
         theme={{ components: { Table: TABLE_THEME } }}
@@ -450,6 +459,12 @@ export default function DynamicTable({
               />
             ),
           }}
+        />
+        <HorizontalScrollbar
+          tableRootRef={tableRef}
+          height={scrollbarHeight}
+          enabled={!isVirtual && rows.length > 0}
+          syncKey={`${rows.length}-${columns.length}-${scrollY}`}
         />
       </ConfigProvider>
     </div>

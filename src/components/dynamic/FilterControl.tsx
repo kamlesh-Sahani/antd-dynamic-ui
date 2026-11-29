@@ -252,7 +252,7 @@ export default function FilterControl({
                   handleValueChange(null);
                 }
               }}
-              className="w-full h-[34px] text-[13px] rounded-md border-gray-300 dark:border-zinc-700"
+              className="w-full h-[34px] text-[13px] rounded-md border-border focus:outline-none focus-within:outline-none"
             />
           );
         }
@@ -266,7 +266,7 @@ export default function FilterControl({
             value={dateVal}
             disabled={field.disabled}
             onChange={(date) => handleValueChange(date ? date.toISOString() : null)}
-            className="w-full h-[34px] text-[13px] rounded-md border-gray-300 dark:border-zinc-700"
+            className="w-full h-[34px] text-[13px] rounded-md border-border focus:outline-none focus-within:outline-none"
           />
         );
       }
@@ -288,7 +288,7 @@ export default function FilterControl({
                 handleApply();
               }
             }}
-            className="w-full h-[34px] text-[13px] rounded-md border-gray-300 dark:border-zinc-700"
+            className="w-full h-[34px] text-[13px] rounded-md border-border focus:outline-none focus-within:outline-none"
             allowClear={!field.disabled}
           />
         );
@@ -302,34 +302,38 @@ export default function FilterControl({
     <ConfigProvider
       theme={{
         token: {
-          colorPrimary: "#e62e4d",
-          colorText: "#1f2937",
+          colorPrimary: "var(--primary, #e62e4d)",
+          colorText: "var(--text-primary, #1f2937)",
+          controlOutline: "var(--primary-10, rgba(224, 93, 68, 0.12))",
           fontSize: 13,
           borderRadius: 6,
         },
         components: {
           Radio: {
-            colorPrimary: "#e62e4d",
-            colorBorder: "#9ca3af",
+            colorPrimary: "var(--primary, #e62e4d)",
+            colorBorder: "var(--border-strong, #9ca3af)",
           },
           Input: {
-            activeBorderColor: "#e62e4d",
-            hoverBorderColor: "#e62e4d",
-            colorBorder: "#d1d5db",
+            activeBorderColor: "var(--primary, #e62e4d)",
+            hoverBorderColor: "var(--primary, #e62e4d)",
+            activeShadow: "0 0 0 2px var(--primary-10, rgba(224, 93, 68, 0.12))",
+            colorBorder: "var(--border, #d1d5db)",
           },
           DatePicker: {
-            activeBorderColor: "#e62e4d",
-            hoverBorderColor: "#e62e4d",
-            colorBorder: "#d1d5db",
+            activeBorderColor: "var(--primary, #e62e4d)",
+            hoverBorderColor: "var(--primary, #e62e4d)",
+            activeShadow: "0 0 0 2px var(--primary-10, rgba(224, 93, 68, 0.12))",
+            colorBorder: "var(--border, #d1d5db)",
           },
           InputNumber: {
-            activeBorderColor: "#e62e4d",
-            hoverBorderColor: "#e62e4d",
-            colorBorder: "#d1d5db",
+            activeBorderColor: "var(--primary, #e62e4d)",
+            hoverBorderColor: "var(--primary, #e62e4d)",
+            activeShadow: "0 0 0 2px var(--primary-10, rgba(224, 93, 68, 0.12))",
+            colorBorder: "var(--border, #d1d5db)",
           },
           Select: {
-            colorPrimary: "#e62e4d",
-            colorBorder: "#d1d5db",
+            colorPrimary: "var(--primary, #e62e4d)",
+            colorBorder: "var(--border, #d1d5db)",
           },
         },
       }}
@@ -345,8 +349,8 @@ export default function FilterControl({
                 onClick={handleApply}
                 className={
                   field.disabled
-                    ? "bg-gray-200 text-gray-400 dark:bg-zinc-800 dark:text-zinc-600 font-medium text-[13px] px-3.5 py-1 rounded-[4px] leading-tight cursor-not-allowed"
-                    : "bg-[#e62e4d] hover:bg-[#cc243f] active:bg-[#b01f36] text-white font-medium text-[13px] px-3.5 py-1 rounded-[4px] transition-colors leading-tight cursor-pointer"
+                    ? "bg-secondary text-text-secondary font-medium text-[13px] px-3.5 py-1 rounded-[4px] leading-tight cursor-not-allowed opacity-60"
+                    : "bg-primary hover:bg-primary-hover text-white font-medium text-[13px] px-3.5 py-1 rounded-[4px] transition-colors leading-tight cursor-pointer"
                 }
               >
                 Apply
@@ -357,14 +361,14 @@ export default function FilterControl({
                 onClick={handleReset}
                 className={
                   field.disabled
-                    ? "text-gray-300 dark:text-zinc-700 font-medium text-[13px] px-1 py-1 leading-tight cursor-not-allowed"
-                    : "text-[#e62e4d] hover:text-[#cc243f] font-medium text-[13px] px-1 py-1 transition-colors leading-tight cursor-pointer"
+                    ? "text-text-secondary font-medium text-[13px] px-1 py-1 leading-tight cursor-not-allowed opacity-50"
+                    : "text-primary hover:text-primary-hover font-medium text-[13px] px-1 py-1 transition-colors leading-tight cursor-pointer"
                 }
               >
                 Reset
               </button>
             </div>
-            <div className="border-b border-gray-200/80 dark:border-zinc-800 -mx-3 mb-2.5" />
+            <div className="border-b border-border -mx-3 mb-2.5" />
           </>
         )}
 
@@ -384,7 +388,7 @@ export default function FilterControl({
               key={opt.value}
               value={opt.value}
               disabled={field.disabled}
-              className="text-[#1f2937] dark:text-zinc-200 text-[13px] font-normal !m-0 whitespace-nowrap"
+              className="text-text-primary text-[13px] font-normal !m-0 whitespace-nowrap"
             >
               {opt.label}
             </Radio>
