@@ -52,17 +52,24 @@ function ImageCell({ src, alt, isPreview, width, height, shape = "circle" }: Ima
 
   const renderThumbnail = () => {
     if (isImg) {
+      const imgWidth = isNumber(size) ? size : 40;
+      const imgHeight = isNumber(h) ? h : 40;
       return (
         <Image
           src={src}
           alt={alt ?? "file"}
-          width={isNumber(size) ? size : 40}
-          height={isNumber(h) ? h : 40}
+          width={imgWidth}
+          height={imgHeight}
           unoptimized
           role={isPreview ? "button" : undefined}
           tabIndex={isPreview ? 0 : undefined}
           className={isPreview ? "cursor-pointer hover:opacity-80 transition-opacity" : ""}
           style={{
+            width: imgWidth,
+            height: imgHeight,
+            minWidth: imgWidth,
+            minHeight: imgHeight,
+            maxWidth: "none",
             borderRadius,
             objectFit: "cover",
             flexShrink: 0,

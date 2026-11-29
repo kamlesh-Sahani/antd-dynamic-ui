@@ -41,7 +41,7 @@ function CompositeCell({ cells, record, onActionClick }: CompositeCellProps) {
       {cells.map((cell: TableCellType, i) => {
         const Renderer = cellRendererRegistry[cell.type];
         if (!Renderer) return null;
-        return <div key={i} className={`flex flex-col gap-1 ${cell.type === "IMAGE" && !cell.subTitle ? "" : "w-full"}`}>
+        return <div key={i} className={`flex flex-col gap-1 ${cell.type === "IMAGE" && !cell.subTitle ? "shrink-0" : "w-full min-w-0"}`}>
           <Renderer {...cell} record={record} onActionClick={onActionClick} />
           {
             cell?.subTitle && <div className="text-sm text-text-secondary text-[12px]">
