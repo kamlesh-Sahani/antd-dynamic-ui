@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Image from "../basic/Image";
 import { Tooltip } from "antd";
 import DynamicModal from "./DynamicModal";
@@ -74,6 +74,9 @@ const DynamicFilePreviewer = (props: dynamicFilePreviewerPropsType) => {
     const [isDownloading, setIsDownloading] = useState(false);
     const [downloadProgress, setDownloadProgress] = useState({ current: 0, total: 0, status: '' });
 
+    const previewImgRef = useRef<HTMLImageElement | null>(null);
+    const filesSignature = files.map((f) => `${f.url}|${f.name}|${f.type || ""}`).join("::");
+
     const [prevIsOpen, setPrevIsOpen] = useState(isOpen);
     if (isOpen !== prevIsOpen) {
         setPrevIsOpen(isOpen);
@@ -84,25 +87,36 @@ const DynamicFilePreviewer = (props: dynamicFilePreviewerPropsType) => {
         }
     }
 
-    const [prevFiles, setPrevFiles] = useState(files);
+    const [prevFilesSig, setPrevFilesSig] = useState(filesSignature);
     const [prevSelectedIndex, setPrevSelectedIndex] = useState(selectedIndex);
     
-    if (files !== prevFiles || selectedIndex !== prevSelectedIndex) {
-        setPrevFiles(files);
+    if (filesSignature !== prevFilesSig || selectedIndex !== prevSelectedIndex) {
+        setPrevFilesSig(filesSignature);
         setPrevSelectedIndex(selectedIndex);
         setIsFileLoading(true);
     }
 
     useEffect(() => {
-        if (files.length > 0) {
-            const current = files[selectedIndex] || files[0];
-            const isSupported = isImage(current) || isPdf(current) || isOfficeDoc(current) || isTextOrHtml(current);
-            if (!isSupported) {
-                const timer = setTimeout(() => setIsFileLoading(false), 300);
-                return () => clearTimeout(timer);
+        if (!isOpen || files.length === 0) return;
+        const current = files[selectedIndex] || files[0];
+        if (isImage(current)) {
+            if (previewImgRef.current?.complete) {
+                setIsFileLoading(false);
+                return;
             }
+            const timer = setTimeout(() => {
+                if (previewImgRef.current?.complete) {
+                    setIsFileLoading(false);
+                }
+            }, 150);
+            return () => clearTimeout(timer);
         }
-    }, [selectedIndex, files]);
+        const isSupported = isPdf(current) || isOfficeDoc(current) || isTextOrHtml(current);
+        if (!isSupported) {
+            const timer = setTimeout(() => setIsFileLoading(false), 300);
+            return () => clearTimeout(timer);
+        }
+    }, [isOpen, selectedIndex, filesSignature]);
 
     if (!isOpen || files.length === 0) return null;
 
@@ -372,11 +386,16 @@ const DynamicFilePreviewer = (props: dynamicFilePreviewerPropsType) => {
                                             contentStyle={{ width: "100%", height: "100%", display: "flex", justifyContent: "center", alignItems: "center", cursor: "grab" }}
                                         >
                                             <Image
+                                                ref={(el) => {
+                                                    previewImgRef.current = el;
+                                                }}
                                                 src={currentFile.url}
                                                 alt={currentFile.name || "Preview"}
                                                 width={1200}
                                                 height={800}
                                                 unoptimized
+                                                priority
+                                                loading="eager"
                                                 className="max-w-full max-h-full object-contain"
                                                 onLoad={() => setIsFileLoading(false)}
                                                 onError={() => setIsFileLoading(false)}

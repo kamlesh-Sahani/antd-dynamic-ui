@@ -188,12 +188,12 @@ export default function FilterDrawer({ isOpen, onClose, filterKey, width = 400 }
 
   // Footer Buttons
   const drawerFooter = (
-    <div className="flex items-center justify-between w-full px-2">
+    <div className="flex items-center justify-between w-full">
       <Button
         type="text"
         onClick={handleResetAll}
         disabled={!isNotEmptyObject(localFilters)}
-        className="text-red-500 hover:text-red-600 font-semibold text-sm disabled:opacity-40 disabled:hover:text-red-500"
+        className="text-red-500 hover:text-red-600 font-semibold text-sm disabled:opacity-40 disabled:hover:text-red-500 !px-0"
       >
         Reset All
       </Button>
@@ -222,15 +222,18 @@ export default function FilterDrawer({ isOpen, onClose, filterKey, width = 400 }
       open={isOpen}
       onClose={onClose}
       styles={{
-        wrapper: { width }
+        wrapper: { width, maxWidth: "100vw" },
+        header: { padding: "14px 20px" },
+        body: { padding: 0 },
+        footer: { padding: "12px 20px" },
       }}
       title={drawerTitle}
       footer={drawerFooter}
       closeIcon={false}
       classNames={{
-        header: "px-6 py-4.5 border-b border-border bg-background",
-        body: "p-0 overflow-y-auto bg-background",
-        footer: "px-6 py-4.5 border-t border-border bg-background",
+        header: "border-b border-border bg-background",
+        body: "!p-0 overflow-y-auto bg-background",
+        footer: "border-t border-border bg-background",
       }}
     >
       {!isNotEmptyArray(availableFilters) ? (
@@ -249,7 +252,7 @@ export default function FilterDrawer({ isOpen, onClose, filterKey, width = 400 }
                 <div
                   onClick={() => toggleExpand(field.id)}
                   className={classNames(
-                    "flex items-center justify-between px-6 py-4.5 cursor-pointer select-none transition-colors duration-200"
+                    "flex items-center justify-between px-5 py-3.5 cursor-pointer select-none transition-colors duration-200"
                   )}
                 >
                   <div className="flex items-center gap-2.5">
@@ -281,7 +284,7 @@ export default function FilterDrawer({ isOpen, onClose, filterKey, width = 400 }
                   )}
                 >
                   <div className="overflow-hidden">
-                    <div className="px-6 pb-4 pt-1 bg-background">
+                    <div className="px-5 pb-3.5 pt-1 bg-background">
                       {renderFieldControls(field)}
                     </div>
                   </div>

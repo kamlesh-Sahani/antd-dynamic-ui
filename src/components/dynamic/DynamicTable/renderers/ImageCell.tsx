@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useState, lazy } from "react";
+import { memo, useMemo, useState, lazy, Suspense } from "react";
 import Image from "../../../basic/Image";
 import type { ImageCellType } from "../types";
 import { IMAGE_DEFAULT_SIZE } from "../utils/constants";
@@ -98,16 +98,29 @@ function ImageCell({ src, alt, isPreview, width, height, shape = "circle" }: Ima
     );
   };
 
+  const previewFiles = useMemo(
+    () => [
+      {
+        url: src,
+        name: alt || src.split("/").pop() || "file",
+        ...(isImg ? { type: "image/*" } : {}),
+      },
+    ],
+    [src, alt, isImg]
+  );
+
   return (
     <>
       {renderThumbnail()}
 
       {isPreview && isOpen && (
-        <DynamicFilePreviewer
-          isOpen={isOpen}
-          onClose={() => setIsOpen(false)}
-          files={[{ url: src, name: alt || src.split('/').pop() || 'file' }]}
-        />
+        <Suspense fallback={null}>
+          <DynamicFilePreviewer
+            isOpen={isOpen}
+            onClose={() => setIsOpen(false)}
+            files={previewFiles}
+          />
+        </Suspense>
       )}
     </>
   );

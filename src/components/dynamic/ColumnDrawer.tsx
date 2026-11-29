@@ -41,7 +41,7 @@ function SortableColumnItem({ id, col, isHidden, onToggle }: any) {
     <div
       ref={setNodeRef}
       style={style}
-      className="flex items-center justify-between px-6 py-3.5 hover:bg-slate-50 dark:hover:bg-zinc-900/20 transition-colors duration-200 bg-background"
+      className="flex items-center justify-between px-5 py-3 hover:bg-slate-50 dark:hover:bg-zinc-900/20 transition-colors duration-200 bg-background"
     >
       <div className="flex items-center gap-3">
         <div
@@ -146,16 +146,16 @@ export default function ColumnDrawer({ isOpen, onClose, filterKey, width = 400 }
   );
 
   const drawerFooter = (
-    <div className="flex items-center justify-between w-full px-2">
+    <div className="flex items-center justify-between w-full">
       <Button
         type="text"
         onClick={handleShowAll}
         disabled={hiddenColumns.length === 0}
-        className="text-primary hover:text-primary-600 font-semibold text-sm disabled:opacity-40 disabled:hover:text-primary"
+        className="text-primary hover:text-primary-600 font-semibold text-sm disabled:opacity-40 disabled:hover:text-primary !px-0"
       >
         Show All
       </Button>
-      <Button onClick={onClose} className="border-border hover:bg-slate-50 font-medium px-6">
+      <Button onClick={onClose} className="border-border hover:bg-slate-50 font-medium px-5">
         Close
       </Button>
     </div>
@@ -166,15 +166,18 @@ export default function ColumnDrawer({ isOpen, onClose, filterKey, width = 400 }
       open={isOpen}
       onClose={onClose}
       styles={{
-        wrapper: { width }
+        wrapper: { width, maxWidth: "100vw" },
+        header: { padding: "14px 20px" },
+        body: { padding: 0 },
+        footer: { padding: "12px 20px" },
       }}
       title={drawerTitle}
       footer={drawerFooter}
       closeIcon={false}
       classNames={{
-        header: "px-6 py-4.5 border-b border-border bg-background",
-        body: "p-0 overflow-y-auto bg-background",
-        footer: "px-6 py-4.5 border-t border-border bg-background",
+        header: "border-b border-border bg-background",
+        body: "!p-0 overflow-y-auto bg-background",
+        footer: "border-t border-border bg-background",
       }}
     >
       {!isNotEmptyArray(orderedColumns) ? (

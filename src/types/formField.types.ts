@@ -73,6 +73,8 @@ export interface ChartConfig {
   options?: any;
 }
 
+import type { S3UploadConfig, ServerUploadConfig, UploadMode, UploadOptions, UploadResult } from "../components/form/upload/uploadService";
+
 export interface UploadConfig {
   /** Primary text in the dropzone (default: "Click or drag file here") */
   title?: string;
@@ -86,6 +88,18 @@ export interface UploadConfig {
   buttonColor?: string;
   /** Tooltip shown beside the title (ⓘ icon) */
   infoTooltip?: string;
+  /** Upload strategy: "s3" (default), "server" (multipart POST), or "manual" (local File only) */
+  uploadMode?: UploadMode;
+  /** Folder passed to upload endpoints */
+  folder?: string;
+  /** Value format stored in form: "files" | "url" */
+  valueType?: "files" | "url";
+  /** Custom S3 presigned/verify/delete endpoints or handlers */
+  s3Config?: S3UploadConfig;
+  /** Direct server multipart upload configuration */
+  serverConfig?: ServerUploadConfig;
+  /** Custom upload override function */
+  onUpload?: (file: File, options: UploadOptions) => Promise<UploadResult>;
 }
 
 export interface FieldConfig {

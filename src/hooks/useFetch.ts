@@ -95,9 +95,14 @@ export const useFetch = <R = unknown, T = unknown>({
   );
 
   useEffect(() => {
-     
-    if (!manual && !dontCall) fetchData();
-    return () => abortControllerRef.current?.abort();
+    if (manual || dontCall) return;
+    const timer = setTimeout(() => {
+      fetchData();
+    }, 0);
+    return () => {
+      clearTimeout(timer);
+      abortControllerRef.current?.abort();
+    };
   }, [fetchData, manual, dontCall]);
 
   return {data, loading, error, refetch: fetchData};

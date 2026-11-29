@@ -37,7 +37,10 @@ export default function DynamicDrawer({
       open={isOpen}
       onClose={onClose}
       styles={{
-        wrapper: { width },
+        wrapper: { width, maxWidth: "100vw" },
+        body: { padding: "16px 20px" },
+        header: { padding: "14px 20px" },
+        footer: { padding: "12px 20px" },
         ...props.styles,
       }}
       placement={placement}

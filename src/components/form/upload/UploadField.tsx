@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState, lazy } from "react";
+import { Suspense, useCallback, useMemo, useState, lazy } from "react";
 import { Control, Controller, FieldValues } from "react-hook-form";
 import { Form, Upload, Tooltip, App } from "antd";
 import {
@@ -8,15 +8,23 @@ import {
   FiPlus,
 } from "react-icons/fi";
 import { BsQuestionCircle } from "react-icons/bs";
-import { FieldConfig } from '../../../types/formField.types';
+import { FieldConfig, UploadConfig } from '../../../types/formField.types';
 import Image from "../../basic/Image";
 import type { UploadFile, UploadProps } from "antd";
 
 const PreviewModal = lazy(() => import("./PreviewModal"));
 import { getFileIcon, getFileColorClass, getPreviewStrategy } from "./fileTypes";
 import classNames from "classnames";
-import { uploadApi } from '../../../utils/api';
-import { uploadFileToS3 } from "./uploadService";
+import {
+  deleteUploadedFiles,
+  uploadFileToS3,
+  uploadFileToServer,
+  type S3UploadConfig,
+  type ServerUploadConfig,
+  type UploadMode,
+  type UploadOptions,
+  type UploadResult,
+} from "./uploadService";
 import { isNotEmptyArray, isArray, isString } from '../../../utils/main.utils';
 
 /* ------------------------------------------------------------------ */
@@ -28,7 +36,19 @@ export interface UploadFieldProps extends Omit<Partial<FieldConfig>, "type"> {
   control: Control<FieldValues, any, FieldValues>;
   onChange?: (files: UploadFile[]) => void;
   className?: string;
-  /** S3 folder to place the uploaded file into (e.g. "avatars", "logos", "invoices"). Default: "uploads" */
+  /** Upload strategy: "s3" (default), "server" (multipart POST), or "manual" (local file only) */
+  uploadMode?: UploadMode;
+  /** Dynamic S3 presigned/verify/delete API endpoints or handlers */
+  s3Config?: S3UploadConfig;
+  /** Direct server multipart upload configuration */
+  serverConfig?: ServerUploadConfig;
+  /** Optional custom uploader override */
+  onUpload?: (file: File, options: UploadOptions) => Promise<UploadResult>;
+  /** Optional custom delete handler when removing a file */
+  onDelete?: (file: UploadFile) => Promise<void>;
+  /** Schema upload configuration (also merged when used inside DynamicForm) */
+  uploadConfig?: UploadConfig;
+  /** Folder passed to the upload endpoint (e.g. "avatars", "logos", "teams"). Default: "uploads" */
   folder?: string;
   /** Value format stored in react-hook-form: "files" (array) or "url" (single URL string). Default: "files" */
   valueType?: "files" | "url";
@@ -86,17 +106,23 @@ export default function UploadField(props: UploadFieldProps) {
     control,
     onChange,
     className,
-    folder = "uploads",
-    valueType = "files",
+    uploadConfig,
+    uploadMode: uploadModeProp,
+    s3Config: s3ConfigProp,
+    serverConfig: serverConfigProp,
+    onUpload: onUploadProp,
+    onDelete: onDeleteProp,
+    folder: folderProp,
+    valueType: valueTypeProp,
 
     // Customisable UI
     icon,
-    title = "Click or drag file here",
-    subtitle,
-    buttonText = "Choose File",
+    title: titleProp,
+    subtitle: subtitleProp,
+    buttonText: buttonTextProp,
     buttonType: _buttonType,
     buttonColor: _buttonColor,
-    infoTooltip,
+    infoTooltip: infoTooltipProp,
     accept,
     multiple = false,
     maxCount,
@@ -104,6 +130,18 @@ export default function UploadField(props: UploadFieldProps) {
     disabled = false,
     onPreview: onPreviewProp,
   } = props;
+
+  const folder = folderProp ?? uploadConfig?.folder ?? "uploads";
+  const valueType = valueTypeProp ?? uploadConfig?.valueType ?? "files";
+  const title = titleProp ?? uploadConfig?.title ?? "Click or drag file here";
+  const subtitle = subtitleProp ?? uploadConfig?.subtitle;
+  const buttonText = buttonTextProp ?? uploadConfig?.buttonText ?? "Choose File";
+  const infoTooltip = infoTooltipProp ?? uploadConfig?.infoTooltip;
+  const s3Config = s3ConfigProp ?? uploadConfig?.s3Config;
+  const serverConfig = serverConfigProp ?? uploadConfig?.serverConfig;
+  const customUploader = onUploadProp ?? uploadConfig?.onUpload;
+  const resolvedUploadMode: UploadMode =
+    uploadModeProp ?? uploadConfig?.uploadMode ?? (serverConfig?.url ? "server" : "s3");
 
   const { message } = App.useApp();
   const [previewOpen, setPreviewOpen] = useState(false);
@@ -119,27 +157,47 @@ export default function UploadField(props: UploadFieldProps) {
     return isNotEmptyArray(parts) ? parts.join(" | ") : undefined;
   }, [subtitle, accept, maxSizeMB, maxCount, multiple]);
 
-  /* ---- beforeUpload: validate size ---- */
+  /* ---- beforeUpload: validate size & manual mode ---- */
   const beforeUpload = useCallback(
     (file: File) => {
       if (maxSizeMB && file.size > maxSizeMB * 1024 * 1024) {
         message.error(`File must be smaller than ${maxSizeMB}MB`);
         return Upload.LIST_IGNORE;
       }
-      return true; // Allow upload
+      if (resolvedUploadMode === "manual") {
+        return false; // Keep File locally without triggering network upload
+      }
+      return true;
     },
-    [maxSizeMB],
+    [maxSizeMB, resolvedUploadMode, message]
   );
 
-
-
-  /* ---- customRequest: upload to S3 ---- */
-  const customRequest: UploadProps["customRequest"] = async ({ file, onSuccess, onError, onProgress }) => {
+  /* ---- customRequest: delegate by uploadMode (s3 | server | custom) ---- */
+  const customRequest: UploadProps["customRequest"] = async ({
+    file,
+    onSuccess,
+    onError,
+    onProgress,
+  }) => {
     try {
-      const result = await uploadFileToS3(file as File, {
+      const targetFile = file as File;
+      const uploadOpts = {
         folder,
-        onProgress: (percent) => onProgress?.({ percent }),
-      });
+        onProgress: (percent: number) => onProgress?.({ percent }),
+      };
+
+      let result: UploadResult;
+      if (customUploader) {
+        result = await customUploader(targetFile, uploadOpts);
+      } else if (resolvedUploadMode === "server") {
+        if (!serverConfig?.url) {
+          throw new Error("serverConfig.url is required when uploadMode is 'server'");
+        }
+        result = await uploadFileToServer(targetFile, serverConfig, uploadOpts);
+      } else {
+        result = await uploadFileToS3(targetFile, uploadOpts, s3Config);
+      }
+
       onSuccess?.(result);
     } catch (err: any) {
       onError?.(new Error(err?.response?.data?.message || err?.message || "Upload failed"));
@@ -190,9 +248,19 @@ export default function UploadField(props: UploadFieldProps) {
 
         const handleRemove = async (file: UploadFile) => {
           const fileKey = file.response?.key || (file as any).key;
-          if (fileKey) {
+          if (onDeleteProp) {
             try {
-              await uploadApi.deleteFiles([fileKey]);
+              await onDeleteProp(file);
+            } catch (err) {
+              console.warn("Failed to delete file via custom handler:", err);
+            }
+          } else if (fileKey) {
+            try {
+              await deleteUploadedFiles([fileKey], {
+                uploadMode: resolvedUploadMode,
+                s3Config,
+                serverConfig,
+              });
             } catch (err) {
               console.warn("Failed to delete file from storage:", err);
             }
@@ -362,15 +430,17 @@ export default function UploadField(props: UploadFieldProps) {
             </Upload>
 
             {/* Preview modal */}
-            {
-              previewOpen && <PreviewModal
-                isOpen={previewOpen}
-                onClose={() => setPreviewOpen(false)}
-                files={fileList}
-                initialIndex={previewIndex}
-                onDelete={handleRemove}
-              />
-            }
+            {previewOpen && (
+              <Suspense fallback={null}>
+                <PreviewModal
+                  isOpen={previewOpen}
+                  onClose={() => setPreviewOpen(false)}
+                  files={fileList}
+                  initialIndex={previewIndex}
+                  onDelete={handleRemove}
+                />
+              </Suspense>
+            )}
 
           </Form.Item>
         );
